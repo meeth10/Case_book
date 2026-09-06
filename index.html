@@ -92,7 +92,8 @@
 
   .tab{ position:relative; width: 46%; min-width: 130px; background: var(--folder-2); border-radius: 8px 8px 0 0; padding: 0.55rem 1rem 0.7rem; font-family:'IBM Plex Mono', monospace; font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); box-shadow: 0 -2px 0 rgba(0,0,0,0.08) inset; }
 
-  .folder-body{ background: var(--folder); border-radius: 3px 10px 10px 10px; padding: 2.2rem 1.6rem 1.8rem; min-height: 250px; box-shadow: 0 22px 40px -18px rgba(0,0,0,0.65), 0 2px 0 rgba(255,255,255,0.05) inset; position: relative; overflow: hidden; }
+  .folder-body{ background: var(--folder); border-radius: 3px 10px 10px 10px; padding: 2.2rem 1.6rem 1.8rem; min-height: 250px; box-shadow: 0 22px 40px -18px rgba(0,0,0,0.65), 0 2px 0 rgba(255,255,255,0.05) inset; position: relative; overflow: hidden; transition: transform 0.45s cubic-bezier(.34,1.4,.4,1), box-shadow 0.45s ease; }
+  .folder.open .folder-body{ transform: translateY(-6px) scale(1.015); }
   .folder-body::before{ content:''; position:absolute; left:0; right:0; top:0; height:5px; background: linear-gradient(to bottom, rgba(0,0,0,0.12), transparent); }
 
   .case-no{ font-family:'IBM Plex Mono', monospace; font-size:0.68rem; letter-spacing:0.1em; color: var(--folder-shadow); }
@@ -106,8 +107,10 @@
   .expand-hint::after{ content:'+'; font-size:0.9rem; line-height:1; display:inline-block; transition: transform 0.3s ease; }
   .folder.open .expand-hint::after{ transform: rotate(45deg); }
 
-  .folder-contents{ max-height: 0; overflow:hidden; transition: max-height 0.55s cubic-bezier(.2,.8,.2,1), margin-top 0.55s ease, opacity 0.4s ease; opacity:0; }
-  .folder.open .folder-contents{ max-height: 420px; margin-top: 1.1rem; opacity:1; }
+  .folder-contents{ max-height: 0; overflow:hidden; transition: max-height 0.6s cubic-bezier(.34,1.1,.4,1), margin-top 0.5s ease, opacity 0.45s ease 0.05s, transform 0.5s cubic-bezier(.34,1.1,.4,1); opacity:0; transform: translateY(-6px); }
+  .folder.open .folder-contents{ max-height: 60vh; overflow-y: auto; margin-top: 1.1rem; opacity:1; transform: translateY(0); }
+  .folder-contents::-webkit-scrollbar{ width:5px; }
+  .folder-contents::-webkit-scrollbar-thumb{ background: rgba(27,23,18,0.25); border-radius:3px; }
   .folder-contents .divider{ height:1px; background: rgba(27,23,18,0.14); margin: 0.9rem 0; }
   .folder-contents h4{ font-family:'IBM Plex Mono', monospace; font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color: var(--folder-shadow); margin-bottom: 0.4rem; }
   .folder-contents p{ font-size: 0.9rem; color: var(--ink-soft); line-height:1.55; }
@@ -382,33 +385,19 @@
     dataPath: 'data/cases.json'
   };
 
-  // ---------- case data (fallback used until SITE_CONFIG is filled in, or if the fetch fails) ----------
+  // ---------- case data (placeholder shown only until SITE_CONFIG loads your real cases, ----------
+  // ---------- or if that fetch fails — deliberately generic so it never reads as a real file) ----------
   let CASES = [
-    { tab:'Case 01 / Retail', no:'01', title:'Direct-to-Consumer Retail Brand', stamp:'Reviewed',
-      peek:'CAC had outpaced LTV for three straight quarters, growth was funded rather than earned.',
-      pain:'Paid acquisition scaled faster than retention could support it; every new cohort paid back slower than the last.',
-      fix:'Rebuilt the growth model around a retention-first flywheel, reallocating spend from acquisition to a first-90-days experience.',
-      metric:'CAC payback: 14mo → 6mo',
-      attachments:[
-        { type:'pdf', label:'Full report', href:'files/case-01/report.pdf' },
-        { type:'ppt', label:'Board deck', href:'files/case-01/deck.pptx' },
-        { type:'url', label:'Company site', href:'https://example.com' }
-      ] },
-    { tab:'Case 02 / Fintech', no:'02', title:'Neobank / Deposits App', stamp:'Closed',
-      peek:'Deposits were growing, but 70% of new users churned before their third month.',
-      pain:'Onboarding optimized for account creation, not for the moment a user actually felt the product\u2019s value.',
-      fix:'Redesigned onboarding around a single early activation moment, cutting time-to-value from nine days to under one.',
-      metric:'90-day retention: up 2.3\u00d7' },
-    { tab:'Case 03 / B2B SaaS', no:'03', title:'Mid-Market B2B SaaS', stamp:'In Review',
-      peek:'The sales cycle stretched to nine months as buying committees grew from two to six.',
-      pain:'Reps were re-explaining value to every new stakeholder instead of arming the champion to sell internally.',
-      fix:'Built a champion-enablement kit: a one-page internal pitch the buyer could forward without the rep in the room.',
-      metric:'Sales cycle: 9mo \u2192 5mo' },
-    { tab:'Case 04 / Manufacturing', no:'04', title:'Legacy Industrial Manufacturer', stamp:'Reviewed',
-      peek:'Margins compressed 400bps as private-label competitors undercut on price alone.',
-      pain:'Competing on price against players with structurally lower costs was a fight the business couldn\u2019t win.',
-      fix:'Repositioned around a premium service tier, with guaranteed lead times and on-site support that competitors couldn\u2019t match.',
-      metric:'Gross margin: +310bps' }
+    { tab:'Case 01 / Example', no:'01', title:'Example Company or Scenario', stamp:'Template',
+      peek:'This is placeholder content — it shows only until your live case data loads from GitHub.',
+      pain:'Describe the constraint or question being tested: what forced this analysis, and what would prove or disprove it.',
+      fix:'Describe the resolution or recommendation, scaled to what the situation actually allows for.',
+      metric:'Result metric goes here' },
+    { tab:'Case 02 / Example', no:'02', title:'Second Example Entry', stamp:'Template',
+      peek:'A second placeholder, so the layout with multiple cards is visible before your real data arrives.',
+      pain:'Same structure as any other file: state the pain point plainly, in a sentence or two.',
+      fix:'Then the fix, with whatever tradeoffs are worth naming.',
+      metric:'e.g. Metric: before → after' }
   ];
 
   const track = document.getElementById('rackTrack');
@@ -458,7 +447,20 @@
       f.querySelector('.folder-body').addEventListener('click', () => {
         const wasOpen = f.classList.contains('open');
         track.querySelectorAll('.folder').forEach(o => o.classList.remove('open'));
-        if(!wasOpen) f.classList.add('open');
+        if(!wasOpen){
+          f.classList.add('open');
+          // Opening grows the card upward (rows bottom-align), which can push its
+          // top edge under the fixed nav bar — nudge the page down just enough to clear it.
+          requestAnimationFrame(() => {
+            const navEl = document.querySelector('nav');
+            const navBottom = navEl ? navEl.getBoundingClientRect().bottom : 90;
+            const clearance = navBottom + 16;
+            const rect = f.getBoundingClientRect();
+            if(rect.top < clearance){
+              window.scrollBy({ top: rect.top - clearance, behavior: 'smooth' });
+            }
+          });
+        }
       });
     });
 
