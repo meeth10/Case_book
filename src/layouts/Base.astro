@@ -1,0 +1,28 @@
+---
+import '../styles/global.css';
+import { sections } from '../lib/sections';
+import { contact } from '../lib/site';
+const { title, page = 'home', description = 'Valuations, company and sector analysis, and strategy cases.' } = Astro.props;
+const full = title ? `${title} | The Case File` : 'The Case File';
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en" data-page={page}>
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{full}</title><meta name="theme-color" content="#2342d4" /><meta property="og:type" content="website" /><meta property="og:title" content={full} /><meta property="og:description" content={description} /><meta name="description" content={description} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Public+Sans:wght@400..700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="bar"><div class="w">
+    <a class="brand" href="/">The Case File</a>
+    <nav aria-label="Main">
+      {Object.entries(sections).map(([k, s]) => <a href={`/${k}/`} aria-current={path.startsWith(`/${k}/`) ? 'page' : undefined}>{s.label}</a>)}
+      <a href="/about/" aria-current={path.startsWith('/about') ? 'page' : undefined}>About</a>
+    </nav>
+  </div></header>
+  <main><slot /></main>
+  <footer><div class="w"><span>© 2026 Shourya Singh Thakur. Analysis, not investment advice.</span><span>{contact.linkedin && <a href={contact.linkedin}>LinkedIn</a>}{contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}</span></div></footer>
+</body>
+</html>
