@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { contact } from '../lib/site';
+import { url } from '../lib/sections';
 const curious = [
   ['Strategy and markets', 'I read Porter, Rumelt, Roger Martin and Hamilton Helmer, and I follow Aswath Damodaran, Morgan Housel, Commoncog, The Diff and Net Interest.'],
   ['Philosophy', 'I am studying philosophy on my own, beginning with formal logic, because I want to be able to build and break an argument properly. I keep returning to questions of meaning.'],
@@ -12,7 +13,7 @@ const curious = [
 ---
 <Base title="About" page="home">
   <div class="w">
-    <p class="crumb"><a href="/">Home</a> / About</p>
+    <p class="crumb"><a href={url('/')}>Home</a> / About</p>
     <h1>Shourya Singh Thakur</h1>
     <p class="lede">I am a graduate in Electronics and Communication Engineering (ECE), drawn to business, finance and technology, and to the places where they meet.</p>
     <div class="prose">
@@ -24,10 +25,11 @@ const curious = [
     </div>
     <h2>What I am curious about</h2>
     <div class="cards">{curious.map(([t, d]) => <div class="card"><b>{t}</b><p>{d}</p></div>)}</div>
-    {(contact.linkedin || contact.email || contact.phone) && (<>
+    {(contact.linkedin || contact.email || contact.phone || contact.github) && (<>
       <h2>Get in touch</h2>
       <div class="contact">
         {contact.linkedin && <a class="btn" href={contact.linkedin}>LinkedIn</a>}
+        {contact.github && <a class="btn" href={contact.github}>GitHub</a>}
         {contact.email && <a class="btn" href={`mailto:${contact.email}`}>{contact.email}</a>}
         {contact.phone && <a class="btn" href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}>{contact.phone}</a>}
       </div>

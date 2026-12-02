@@ -24,4 +24,4 @@ Three acquisitions test the framework: NVIDIA and ARM, AMD and Xilinx, and Qualc
 
 ## Company in this sector
 
-[NVIDIA](/companies/nvidia/) is the sector’s data center bellwether and has its own factual profile on this site.
+[NVIDIA](../../companies/nvidia/) is the sector’s data center bellwether and has its own factual profile on this site.

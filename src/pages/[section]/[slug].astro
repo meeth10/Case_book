@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import EntryList from '../../components/EntryList.astro';
-import { sections, when, fmtDate } from '../../lib/sections';
+import { sections, when, fmtDate, url } from '../../lib/sections';
 export async function getStaticPaths() {
   const paths = [];
   for (const section of Object.keys(sections))
@@ -26,13 +26,13 @@ const layout = section === 'companies' ? 'two' : section === 'cases' ? 'case' : 
 ---
 <Base title={d.title} page={section} description={d.summary}>
   <div class="w">
-    <p class="crumb"><a href="/">Home</a> / <a href={`/${section}/`}>{sections[section].label}</a></p>
+    <p class="crumb"><a href={url('/')}>Home</a> / <a href={url(`/${section}/`)}>{sections[section].label}</a></p>
     <h1 class="m">{d.title}</h1>
     <p class="lede">{d.summary}</p>
     <p class="meta"><span>{when(d)}</span>
-      {companyEntry && <a href={`/companies/${companyEntry.id}/`}>{companyEntry.data.title}</a>}
+      {companyEntry && <a href={url(`/companies/${companyEntry.id}/`)}>{companyEntry.data.title}</a>}
       {!companyEntry && d.subject && <span>{d.subject}</span>}
-      {sectorEntry && <a href={`/sectors/${sectorEntry.id}/`}>{sectorEntry.data.title}</a>}
+      {sectorEntry && <a href={url(`/sectors/${sectorEntry.id}/`)}>{sectorEntry.data.title}</a>}
     </p>
     {section === 'valuations' && (<>
       <div class="nums">
@@ -41,7 +41,7 @@ const layout = section === 'companies' ? 'two' : section === 'cases' ? 'case' : 
         {move !== null && <div class={move >= 0 ? 'up' : 'down'}><small>Implied move</small><b>{move >= 0 ? '+' : ''}{move.toFixed(1)}%</b></div>}
       </div>
       <p class="facts">{d.method}, version {d.version}</p>
-      {d.model && <p><a class="btn" href={d.model} download>Download the model</a></p>}
+      {d.model && <p><a class="btn" href={d.model.startsWith('/') ? url(d.model) : d.model} download>Download the model</a></p>}
       {versions.length > 1 && (<>
         <h2>Fair value by version</h2>
         <div class="bars">{versions.map((v) => <div style={`width:${Math.round(((v.data.fairValue ?? 0) / top) * 100)}%`}>Version {v.data.version}, {fmtDate(v.data.date)}: {v.data.fairValue}</div>)}

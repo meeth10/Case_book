@@ -16,3 +16,6 @@ export function meta(section: string, d: any): string[] {
   };
   return (m[section] ?? []).filter(Boolean);
 }
+
+export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+export const url = (p: string) => base + p;

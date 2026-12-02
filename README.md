@@ -40,3 +40,5 @@ Add a valuation model: put the `.xlsx` in `public/models/` and set `model: /mode
 Contact details: fill `src/lib/site.ts` (LinkedIn, email, phone). They appear on About and in the footer.
 
 Dates: use `dateLabel: "May 2026"` when you only know the month, or `dateLabel: "In progress"` for work still going.
+
+Links inside entries: write them relative to the page, for example `[NVIDIA](../../companies/nvidia/)` from any entry. This works on both GitHub Pages (which serves the site under /Case_book/) and Vercel.
