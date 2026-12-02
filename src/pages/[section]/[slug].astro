@@ -1,0 +1,74 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { sections, when, fmtDate } from '../../lib/sections';
+export async function getStaticPaths() {
+  const paths = [];
+  for (const section of Object.keys(sections))
+    for (const entry of await getCollection(section, (e) => !e.data.draft)) paths.push({ params: { section, slug: entry.id }, props: { entry } });
+  return paths;
+}
+const { section } = Astro.params;
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const pub = async (n) => (await getCollection(n, (e) => !e.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const companyEntry = d.company ? (await pub('companies')).find((c) => c.id === d.company) : undefined;
+const sectorEntry = d.sector ? (await pub('sectors')).find((s) => s.id === d.sector) : undefined;
+const groups = [];
+if (section === 'companies') for (const [label, n] of [['Valuation history', 'valuations'], ['Cases', 'cases'], ['Research', 'research']]) groups.push([label, n, (await pub(n)).filter((x) => x.data.company === entry.id)]);
+if (section === 'sectors') for (const [label, n] of [['Companies in this sector', 'companies'], ['Cases', 'cases'], ['Research', 'research']]) groups.push([label, n, (await pub(n)).filter((x) => x.data.sector === entry.id)]);
+const versions = section === 'valuations' ? (await pub('valuations')).filter((v) => v.data.company === d.company).reverse() : [];
+const top = Math.max(0, ...versions.map((v) => v.data.fairValue ?? 0), d.price ?? 0);
+const move = d.fairValue && d.price ? (d.fairValue / d.price - 1) * 100 : null;
+const layout = section === 'companies' ? 'two' : section === 'cases' ? 'case' : '';
+---
+<Base title={d.title} page={section} description={d.summary}>
+  <div class="w">
+    <p class="crumb"><a href="/">Home</a> / <a href={`/${section}/`}>{sections[section].label}</a></p>
+    <h1 class="m">{d.title}</h1>
+    <p class="lede">{d.summary}</p>
+    <p class="meta"><span>{when(d)}</span>
+      {companyEntry && <a href={`/companies/${companyEntry.id}/`}>{companyEntry.data.title}</a>}
+      {!companyEntry && d.subject && <span>{d.subject}</span>}
+      {sectorEntry && <a href={`/sectors/${sectorEntry.id}/`}>{sectorEntry.data.title}</a>}
+    </p>
+    {section === 'valuations' && (<>
+      <div class="nums">
+        <div><small>Fair value ({d.currency})</small><b>{d.fairValue ?? 'n/a'}</b></div>
+        <div><small>Price on {fmtDate(d.date)}</small><b>{d.price ?? 'n/a'}</b></div>
+        {move !== null && <div class={move >= 0 ? 'up' : 'down'}><small>Implied move</small><b>{move >= 0 ? '+' : ''}{move.toFixed(1)}%</b></div>}
+      </div>
+      <p class="facts">{d.method}, version {d.version}</p>
+      {d.model && <p><a class="btn" href={d.model} download>Download the model</a></p>}
+      {versions.length > 1 && (<>
+        <h2>Fair value by version</h2>
+        <div class="bars">{versions.map((v) => <div style={`width:${Math.round(((v.data.fairValue ?? 0) / top) * 100)}%`}>Version {v.data.version}, {fmtDate(v.data.date)}: {v.data.fairValue}</div>)}
+          {d.price && <div class="px" style={`width:${Math.round((d.price / top) * 100)}%`}>Price then: {d.price}</div>}</div>
+      </>)}
+    </>)}
+    <div class={layout}>
+      {section === 'companies' && d.facts.length > 0 && (
+        <aside class="glance"><dl>
+          {d.ticker && <div><dt>Ticker</dt><dd>{d.ticker}</dd></div>}
+          {d.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+        </dl></aside>
+      )}
+      <div class="prose">
+        {d.metric && <p class="metric">{d.metric}</p>}
+        {d.insight && <blockquote>{d.insight}</blockquote>}
+        <Content />
+        {d.link && <p><a class="btn" href={d.link}>{d.linkLabel ?? 'Read the original'}</a></p>}
+      </div>
+      {section === 'cases' && (
+        <aside>
+          {d.outcome && <div class="note"><small>Outcome</small>{d.outcome}</div>}
+          {d.metric && <div class="note"><small>Key metric</small>{d.metric}</div>}
+          {d.tags.length > 0 && <div class="note"><small>Themes</small>{d.tags.join(', ')}</div>}
+        </aside>
+      )}
+    </div>
+    {groups.filter((g) => g[2].length).map(([label, n, items]) => (<><h2>{label}</h2><EntryList entries={items} section={n} /></>))}
+  </div>
+</Base>

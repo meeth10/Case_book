@@ -1,0 +1,16 @@
+---
+import { when, meta, sections } from '../lib/sections';
+const { entries, section, showType = false } = Astro.props;
+---
+<div class="list">
+  {entries.map((e) => {
+    const s = e.section ?? section; const d = e.entry ? e.entry.data : e.data; const id = e.entry ? e.entry.id : e.id;
+    return (
+      <a class="row" href={`/${s}/${id}/`}>
+        <span>{when(d)}</span>
+        <div><b>{d.title}</b><p>{d.summary}</p></div>
+        <i>{showType ? sections[s].noun : (meta(s, d)[0] ?? '')}</i>
+      </a>
+    );
+  })}
+</div>
